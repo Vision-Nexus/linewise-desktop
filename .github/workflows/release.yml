@@ -74,8 +74,12 @@ jobs:
       - name: Install FFmpeg (macOS)
         if: runner.os == 'macOS'
         run: |
-          brew install ffmpeg pkg-config
-          echo "FFMPEG_DIR=$(brew --prefix ffmpeg)" >> $GITHUB_ENV
+          # ffmpeg-next 8 does not compile against FFmpeg 9, which the unversioned
+          # formula now installs. ffmpeg@8 is keg-only, so add its CLIs to PATH.
+          brew install ffmpeg@8 pkg-config
+          FFMPEG_PREFIX="$(brew --prefix ffmpeg@8)"
+          echo "FFMPEG_DIR=$FFMPEG_PREFIX" >> "$GITHUB_ENV"
+          echo "$FFMPEG_PREFIX/bin" >> "$GITHUB_PATH"
 
       - name: Install FFmpeg and system deps (Linux)
         if: runner.os == 'Linux'
@@ -93,9 +97,13 @@ jobs:
         if: runner.os == 'Windows'
         shell: pwsh
         run: |
-          $ffmpegVersion = "7.1"
-          $url = "https://github.com/BtbN/FFmpeg-Builds/releases/download/latest/ffmpeg-n${ffmpegVersion}-latest-win64-gpl-shared-${ffmpegVersion}.zip"
+          $ErrorActionPreference = "Stop"
+          # BtbN dropped 7.1 from its rolling "latest" release, so pin the dated
+          # month-end build, which stays available for longer.
+          $url = "https://github.com/BtbN/FFmpeg-Builds/releases/download/autobuild-2026-06-30-13-34/ffmpeg-n7.1.5-1-g7d0e842004-win64-gpl-shared-7.1.zip"
+          $sha256 = "1d0de885a7c8b2aadc3beb25c4bb836dc5b8a8bc82eba2f48e7f3aace7275b71"
           Invoke-WebRequest -Uri $url -OutFile ffmpeg.zip
+          if ((Get-FileHash ffmpeg.zip -Algorithm SHA256).Hash -ne $sha256) { throw "FFmpeg archive checksum mismatch" }
           Expand-Archive ffmpeg.zip -DestinationPath ffmpeg-build
           $ffmpegDir = (Get-ChildItem ffmpeg-build -Directory)[0].FullName
           echo "FFMPEG_DIR=$ffmpegDir" >> $env:GITHUB_ENV
