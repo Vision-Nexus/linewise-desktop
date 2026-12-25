@@ -31,6 +31,18 @@ jobs:
     runs-on: ${{ matrix.os }}
 
     steps:
+      # Stop before the slow setup when the key is missing. crates/lw-app/build.rs
+      # makes the same check when it compiles.
+      - name: Check Firebase desktop key
+        shell: bash
+        env:
+          FIREBASE_DESKTOP_API_KEY: ${{ secrets.FIREBASE_DESKTOP_API_KEY }}
+        run: |
+          if [ -z "$FIREBASE_DESKTOP_API_KEY" ]; then
+            echo "::error::Repository secret FIREBASE_DESKTOP_API_KEY is not set"
+            exit 1
+          fi
+
       - uses: actions/checkout@v4
 
       - name: Install Rust toolchain
@@ -140,6 +152,8 @@ jobs:
       # --- Build ---
 
       - name: Build release binary
+        env:
+          FIREBASE_DESKTOP_API_KEY: ${{ secrets.FIREBASE_DESKTOP_API_KEY }}
         run: cargo build --locked --release --target ${{ matrix.target }} -p lw-app
 
       - name: Install cargo-bundle
@@ -151,6 +165,9 @@ jobs:
       - name: Bundle application
         if: runner.os != 'Windows'
         working-directory: crates/lw-app
+        # cargo-bundle runs its own cargo build, so it needs the key as well.
+        env:
+          FIREBASE_DESKTOP_API_KEY: ${{ secrets.FIREBASE_DESKTOP_API_KEY }}
         run: cargo bundle --release --target ${{ matrix.target }}
 
       # --- macOS code signing (self-signed identity) ---
