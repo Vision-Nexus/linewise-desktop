@@ -74,6 +74,8 @@ After changing a SQL query or migration, check whether the checked-in SQLx offli
 
 Firebase authentication supports email and password plus Google and Microsoft sign-in. The OAuth flow uses an authorization-code PKCE loopback; keep that native callback flow intact when changing login behavior.
 
+The Firebase API key is compiled in from `FIREBASE_DESKTOP_API_KEY`; never commit its value. Release builds fail without it, and debug builds warn. See the README for local setup.
+
 The API client sends the Firebase ID token as a Bearer token. Keep token acquisition and refresh in the auth service rather than duplicating it in the UI or upload engine.
 
 User configuration is TOML and covers server environment, upload preferences, and watched folders. Preserve existing defaults when adding a field so an older configuration remains usable.
