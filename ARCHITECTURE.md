@@ -268,7 +268,7 @@ graph LR
 |-------|-----------|
 | UI Framework | Dioxus 0.7 (desktop webview) |
 | HTTP | reqwest 0.13 (rustls, 300s timeout) |
-| Database | SQLite via sqlx 0.8 (`query!` macros) |
+| Database | SQLite via sqlx 0.9 (`query!` macros) |
 | File Watching | notify 8.x + notify-debouncer-mini |
 | File Dialog | rfd 0.17 |
 | Video Probing | ffprobe (std::process::Command) |
