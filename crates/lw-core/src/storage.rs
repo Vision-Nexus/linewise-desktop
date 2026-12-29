@@ -586,7 +586,6 @@ impl GcsBackend {
     /// parallel per-part tasks via an [`Arc`]. The first error aborts the
     /// remaining in-flight tasks and propagates; the caller is responsible for
     /// the best-effort `abort_multipart_upload`.
-    #[allow(clippy::too_many_arguments)]
     #[tracing::instrument(skip_all, fields(
         filename = file_path.file_name().and_then(|s| s.to_str()).unwrap_or("?"),
         total_size,

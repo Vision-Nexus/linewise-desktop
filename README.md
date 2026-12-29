@@ -70,10 +70,22 @@ npm install
 # Dev (Tailwind CSS is generated automatically during cargo build)
 cargo run
 
-# Release
+# Release (needs FIREBASE_DESKTOP_API_KEY, see below)
 cargo build --release
 ./target/release/linewise-desktop
 ```
+
+### Firebase key
+
+The Firebase API key for desktop clients is compiled in from the `FIREBASE_DESKTOP_API_KEY` environment variable and is not stored in git. Release builds stop with an error when it is missing. Debug builds only print a warning, and sign-in then fails at run time. To sign in from a local build, read the key from Secret Manager into your shell first:
+
+```bash
+export FIREBASE_DESKTOP_API_KEY="$(gcloud secrets versions access latest \
+  --secret=firebase-desktop-api-key --project=linewise-455019)"
+cargo run
+```
+
+`.github/workflows/release.yml` takes it from the repository secret of the same name.
 
 ### Configuration
 

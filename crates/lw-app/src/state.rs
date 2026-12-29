@@ -12,13 +12,20 @@ use std::sync::Arc;
 use tokio::sync::{Mutex as TokioMutex, mpsc};
 use tokio::task::JoinHandle;
 
-const FIREBASE_API_KEY: &str = "AIzaSyDqUP3c44v-S22hyPJdjSTCNAFai_-3914";
+/// Firebase API key for desktop clients (`firebase-desktop`), read from the
+/// build environment so the value never lives in git. `build.rs` refuses to
+/// build the release profile without it. Debug builds may omit it; sign-in and
+/// token refresh then fail, but everything else still compiles and runs.
+const FIREBASE_API_KEY: &str = match option_env!("FIREBASE_DESKTOP_API_KEY") {
+    Some(key) => key,
+    None => "",
+};
 // OAuth client IDs for Google and Microsoft. These are "installed app" /
 // "public client" IDs — not secrets; PKCE proves possession. Register one
 // OAuth client of type "Desktop app" per provider in the `linewise-455019`
 // GCP project and in the Azure AD app registration, then paste the IDs here.
-// Keeping them next to FIREBASE_API_KEY mirrors current practice; if/when
-// env-specific config is needed, both blocks move into AppConfig together.
+// If env-specific config is ever needed, these move into AppConfig together
+// with FIREBASE_API_KEY.
 const GOOGLE_OAUTH_CLIENT_ID: &str =
     "3295823160-3im6h5df26g00nh8cnb623kn3i59onkc.apps.googleusercontent.com";
 // Google's token endpoint requires the Desktop-app client_secret even with

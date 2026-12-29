@@ -1,6 +1,31 @@
 use std::process::Command;
 
+/// Build-time variable holding the Firebase desktop API key; `src/state.rs`
+/// reads the same name with `option_env!`.
+const FIREBASE_KEY_VAR: &str = "FIREBASE_DESKTOP_API_KEY";
+
+/// Fail release builds that have no usable Firebase key, so a binary that
+/// cannot sign anyone in is never shipped. Messages never include the value.
+fn check_firebase_key() {
+    println!("cargo:rerun-if-env-changed={FIREBASE_KEY_VAR}");
+
+    let key = std::env::var(FIREBASE_KEY_VAR).unwrap_or_default();
+    if key.chars().any(char::is_whitespace) {
+        panic!("{FIREBASE_KEY_VAR} contains whitespace; check how the value was copied");
+    }
+    if !key.is_empty() {
+        return;
+    }
+    // Custom profiles that inherit from release also report "release" here.
+    if std::env::var("PROFILE").as_deref() == Ok("release") {
+        panic!("{FIREBASE_KEY_VAR} must be set for release builds; see README.md");
+    }
+    println!("cargo:warning={FIREBASE_KEY_VAR} is not set; sign-in will fail in this build");
+}
+
 fn main() {
+    check_firebase_key();
+
     println!("cargo:rerun-if-changed=input.css");
     println!("cargo:rerun-if-changed=src/");
 
